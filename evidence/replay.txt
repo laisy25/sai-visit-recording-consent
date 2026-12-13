@@ -1,0 +1,7 @@
+# replay check（任意输入 + 标准答案可复算）
+cases          : 210
+corpus         : built-in handcrafted + seeded generated
+
+ok             : 210
+fail           : 0
+VERDICT        : ALL OK

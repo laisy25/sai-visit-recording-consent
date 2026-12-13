@@ -1,0 +1,20 @@
+# alembic <-> models check on PostgreSQL 16
+database : 127.0.0.1:5457/sai_consent
+
+OK    alembic upgrade head
+OK    表集合与模型一致  — missing=[] extra=[]
+OK    sai_audit_log 列集合  — missing=[] extra=[]
+OK    sai_consent_config 列集合  — missing=[] extra=[]
+OK    sai_minutes 列集合  — missing=[] extra=[]
+OK    sai_recording 列集合  — missing=[] extra=[]
+OK    sai_recording_consent 列集合  — missing=[] extra=[]
+OK    sai_recording_task 列集合  — missing=[] extra=[]
+OK    sai_statement_version 列集合  — missing=[] extra=[]
+OK    sai_storage_object 列集合  — missing=[] extra=[]
+OK    sai_transcript 列集合  — missing=[] extra=[]
+OK    有效同意唯一索引存在  — uq_sai_consent_active_visit
+OK    九张表各写一整行  — 9 rows
+OK    回读中文职务字段  — 园区行政主管
+OK    第二条有效同意被库拒绝  — IntegrityError
+OK    alembic downgrade base
+OK    downgrade 后无残留表  — ['alembic_version']

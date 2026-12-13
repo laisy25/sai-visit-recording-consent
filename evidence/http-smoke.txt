@@ -1,0 +1,22 @@
+# 真实 HTTP 冒烟（uvicorn 真实端口 + httpx，trust_env=False）
+base_url : http://127.0.0.1:52425
+database : postgresql+psycopg://postgres@127.0.0.1:5457/sai_consent
+visit_id : ff9bb116-9560-4441-a0dd-bf6aba7e7fd9
+
+OK    GET /healthz  — 200 {"status":"ok","tables":9,"service":"sai-recording-consent"}
+OK    POST /statement-versions（管理员维护声明）  — 201 v1
+OK    POST /recordings（未登记同意）  — 412 CONSENT_REQUIRED state=missing
+OK    GET /statement-versions/active  — 200 v1
+OK    POST /recording-consent（口头告知）  — 201 method=verbal_recorded
+OK    POST /recordings（前 120 秒无告知话术）  — 201 task=consent_check_failed reason=DISCLOSURE_NOT_FOUND
+OK    GET /review-queue（挂起不入队）  — total=0
+OK    POST /recording-consent（补充书面证据）  — 201 resumed=1
+OK    GET /minutes（恢复后进复核队列）  — status=pending_review queue=1
+OK    GET /storage-objects（撤回前）  — kinds=['recording', 'transcript']
+OK    DELETE /recording-consent（撤回级联）  — 200 purged_keys=2 minutes=1
+OK    GET /storage-objects（撤回后查不到录音与转写稿）  — total=0
+OK    GET /minutes（纪要标记 consent_revoked 并移出队列）  — consent_revoked/removed
+OK    GET /audit-events（两次登记 + 被替换 + 撤回）  — total=4 ['sai.recording_consent.registered', 'sai.recording_consent.registered', 'sai.recording_consent.revoked', 'sai.recording_consent.superseded']
+OK    POST /recordings（撤回后再次上传）  — 412 state=revoked
+
+RESULT: ALL OK
