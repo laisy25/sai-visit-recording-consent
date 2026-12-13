@@ -40,7 +40,8 @@ uvicorn + httpx 全链路 15 个断言 ALL OK（跑在 PostgreSQL 16.9 上）
 replay_check -> 210 cases, 0 fail（独立 oracle 与生产函数逐例比对）
 ```
 
-证据文件：`evidence/tests.txt`、`evidence/pg-migration.txt`、`evidence/http-smoke.txt`、`evidence/replay.txt`，
+证据文件：`evidence/tests.txt`、`evidence/pg-migration.txt`、`evidence/http-smoke.txt`、`evidence/replay.txt`、
+`evidence/acceptance-runs.txt`（四条验收逐条复跑的原始输出），
 验收对照见 `docs/test-report.md`，错误码见 `docs/reason-codes.md`，
 四个依赖工单的接口契约与失败降级见 `docs/integration-contracts.md`。
 

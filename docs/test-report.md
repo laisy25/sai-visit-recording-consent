@@ -15,10 +15,12 @@
 
 | 命令 | 实测输出 | 退出码 |
 | --- | --- | --- |
-| `python -m pytest tests/test_ac1_upload_gate.py -q` | 13 passed | 0 |
-| `python -m pytest tests/test_ac2_disclosure_gate.py -q` | 12 passed | 0 |
-| `python -m pytest tests/test_ac3_revocation_cascade.py -q` | 8 passed | 0 |
-| `python -m pytest tests/test_ac4_audit_log.py -q` | 8 passed | 0 |
+| `python -m pytest tests/test_ac1_upload_gate.py -q` | 13 passed（11.11s） | 0 |
+| `python -m pytest tests/test_ac2_disclosure_gate.py -q` | 12 passed（10.73s） | 0 |
+| `python -m pytest tests/test_ac3_revocation_cascade.py -q` | 8 passed（8.13s） | 0 |
+| `python -m pytest tests/test_ac4_audit_log.py -q` | 8 passed（6.52s） | 0 |
+
+以上四条命令的完整原始输出（含环境与版本）见 `evidence/acceptance-runs.txt`。
 
 | 验收原文 | 用例 | 断言要点 |
 | --- | --- | --- |
