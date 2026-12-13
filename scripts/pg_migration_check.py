@@ -164,6 +164,19 @@ def main() -> int:
     except sa.exc.IntegrityError as exc:
         note(True, "第二条有效同意被库拒绝", type(exc).__name__)
 
+    try:
+        with sa.orm.Session(engine) as session:
+            session.add(SaiRecordingConsent(
+                id=uuid.uuid4(), org_id=org, site_id=site, visit_id=uuid.uuid4(),
+                consent_method="handshake", consent_at=now + timedelta(minutes=2),
+                confirmed_by=uuid.uuid4(), counterpart_role="园区运营负责人",
+                statement_version="v1", statement_text=statement_text,
+                acknowledged=True, created_at=now, updated_at=now))
+            session.commit()
+        note(False, "非法 consent_method 被 CHECK 拒绝", "insert 竟然成功了")
+    except sa.exc.IntegrityError as exc:
+        note(True, "非法 consent_method 被 CHECK 拒绝", type(exc).__name__)
+
     result = alembic("downgrade", "base")
     note(result.returncode == 0, "alembic downgrade base")
     note(_tables(engine) - {"alembic_version"} == set(), "downgrade 后无残留表",

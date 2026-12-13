@@ -16,5 +16,6 @@ OK    有效同意唯一索引存在  — uq_sai_consent_active_visit
 OK    九张表各写一整行  — 9 rows
 OK    回读中文职务字段  — 园区行政主管
 OK    第二条有效同意被库拒绝  — IntegrityError
+OK    非法 consent_method 被 CHECK 拒绝  — IntegrityError
 OK    alembic downgrade base
 OK    downgrade 后无残留表  — ['alembic_version']

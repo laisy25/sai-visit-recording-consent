@@ -67,6 +67,9 @@ def upgrade() -> None:
         sa.Column("revoked_at", sa.DateTime(), nullable=True),
         sa.Column("revoked_by", sa.Uuid(as_uuid=True), nullable=True),
         sa.Column("revoke_reason", sa.String(500), nullable=True),
+        sa.CheckConstraint(
+            "consent_method IN ('verbal_recorded', 'written', 'message')",
+            name="ck_sai_recording_consent_method"),
     )
     op.create_index("ix_sai_recording_consent_org_id", "sai_recording_consent", ["org_id"])
     op.create_index("ix_sai_recording_consent_visit_id", "sai_recording_consent", ["visit_id"])

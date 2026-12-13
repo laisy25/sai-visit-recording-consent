@@ -7,7 +7,8 @@ Platform conventions applied here:
   * timestamps are naive UTC (``utcnow``) so PostgreSQL 16 and the SQLite test
     harness compare identically;
   * JSON is `JSONB` on PostgreSQL and `JSON` on SQLite (``with_variant``);
-  * enums are stored as VARCHAR + CHECK, not as native PG enum types: adding a
+  * the ``consent_method`` enum is stored as VARCHAR + CHECK (see
+    ``ck_sai_recording_consent_method``), not as a native PG enum type: adding a
     consent method later must not need ``ALTER TYPE`` on a live table.
 
 Audit log exception: ``sai_audit_log`` is append-only (it is the platform's
@@ -146,6 +147,11 @@ class SaiRecordingConsent(_AuditMixin, Base):
     revoke_reason: Mapped[str | None] = mapped_column(sa.String(500))
 
     __table_args__ = (
+        # consent_method 是需求里的枚举：API 先卡 Literal，数据库再兜一层 CHECK，
+        # 这样绕过接口直接写库也写不进 verbal_recorded/written/message 之外的值
+        sa.CheckConstraint(
+            "consent_method IN ('verbal_recorded', 'written', 'message')",
+            name="ck_sai_recording_consent_method"),
         # 一个拜访同时只能有一条有效同意：并发登记由数据库兜底，而不是只靠先查后写
         sa.Index("uq_sai_consent_active_visit", "org_id", "visit_id", unique=True,
                  postgresql_where=sa.text("revoked_at IS NULL AND deleted_at IS NULL"),

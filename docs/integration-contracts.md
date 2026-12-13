@@ -7,7 +7,7 @@
 
 | 依赖 | 本单不交付 | 替换 / 交接步骤 | 验收方一步判定 |
 | --- | --- | --- | --- |
-| S2-IAM | 不联调真实 introspection / JWKS，不建用户表 | 只改 `app/iam.py` 的 `get_principal`：用 `Authorization: Bearer` 调 introspection，把 `sub`/`org_id`/`site_id`/`roles` 映射为同名 claims；超时/5xx/`active=false` 一律 401（fail-closed） | `curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/sai/visits/$VISIT/recording-consent -H 'X-Actor-Id: 33333333-3333-4333-8333-333333333333' -H 'X-Org-Id: 11111111-1111-4111-8111-111111111111' -H 'X-Site-Id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' -H 'X-Roles: consent_admin' -H 'content-type: application/json' -d '{}'` → `403`；删掉四个身份头 → `401` |
+| S2-IAM | 不联调真实 introspection / JWKS，不建用户表 | 只改 `app/iam.py` 的 `get_principal`：用 `Authorization: Bearer` 调 introspection，把 `sub`/`org_id`/`site_id`/`roles` 映射为同名 claims；超时/5xx/`active=false` 一律 401（fail-closed） | `curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/sai/visits/$VISIT/recording-consent -H 'X-Actor-Id: 33333333-3333-4333-8333-333333333333' -H 'X-Org-Id: 11111111-1111-4111-8111-111111111111' -H 'X-Site-Id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' -H 'X-Roles: consent_admin' -H 'content-type: application/json' -d '{"consent_method":"written","acknowledged":true,"counterpart_role":"园区行政主管","statement_version":"v1"}'` → `403`（注：若 `-d '{}'`，请求体先被 schema 校验挡下，返回 `422` 而不是 `403`）；删掉四个身份头 → `401` |
 | S2-AUDIT | 不写远端审计服务，本单写本库 `sai_audit_log` | 只改 `app/audit.py` 的 `record`：payload 原样 POST 到 S2-AUDIT，与业务同库同事务（失败回滚 + 5xx，不做「审计丢、业务成」） | `curl -s 'http://127.0.0.1:8000/api/sai/audit-events?resource_type=sai_recording_consent' \| jq .total` → 登记+撤回后为 `2` |
 | S2-FILE | 不接真实对象存储 SDK，用 `sai_storage_object` 元数据桩 | 只改 `app/storage.py` 的 `put` / `delete` / `exists` / `purge_visit`，签名不变；撤回先删对象再改库，删失败则回滚 | 撤回后 `curl -s 'http://127.0.0.1:8000/api/sai/storage-objects?visit_id=$VISIT' \| jq .total` → `0` |
 | ASR | 不带真实转写与音频转码，转写稿由上传请求携带的虚构段落驱动 | ASR 回调写 `sai_transcript` 后调用 `app/recording_flow.py` 的同一检测分支；空转写按 `DISCLOSURE_NOT_FOUND` 挂起 | `curl -s 'http://127.0.0.1:8000/api/sai/visits/$VISIT/recording-tasks' \| jq -r '.items[0].status'` → `minutes_ready`（命中）或 `consent_check_failed`（未命中） |
@@ -29,7 +29,8 @@
   读接口对两类角色都开放。管理员不能代替业务员登记同意（写接口不认 `consent_admin`）。
 - 失败降级：introspection 超时、5xx、`active=false`、缺 claim 一律 401（fail-closed），
   不放行、不缓存失败结果；令牌过期同样 401。超时预算 800ms，重试 1 次（幂等 GET）。
-- 数据范围：`org_id` 来自令牌而非请求体；跨组织资源一律 404，不返回「存在但无权」的信号。
+- 数据范围：`org_id` 来自令牌而非请求体；跨组织数据不可见——按 `visit_id` 读同意/撤回返回 404，
+  上传按「该拜访无有效同意」返回 412，列表/审计按 `org_id` 过滤后为空；不返回「存在但无权」的信号。
 
 ## S2-AUDIT：审计写入
 

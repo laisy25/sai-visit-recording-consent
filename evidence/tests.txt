@@ -1,11 +1,11 @@
 # test run evidence
-at        : 2026-12-13T01:58:05Z
+at        : 2026-12-13T02:25:05Z
 python    : 3.14.0
 database  : 127.0.0.1:5457/sai_consent
 command   : python -m pytest
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=3863942702
+Using --randomly-seed=1029457413
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2577
 configfile: pytest.ini
 testpaths: tests
@@ -13,20 +13,20 @@ plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 collected 100 items
 
-tests\test_ac4_audit_log.py ........                                     [  8%]
-tests\test_consent_registration.py ...................                   [ 27%]
-tests\test_detection_unit.py ................                            [ 43%]
-tests\test_task_states.py ...........                                    [ 54%]
-tests\test_ac3_revocation_cascade.py ........                            [ 62%]
-tests\test_platform_conventions.py .....                                 [ 67%]
-tests\test_ac1_upload_gate.py .............                              [ 80%]
-tests\test_ac2_disclosure_gate.py ............                           [ 92%]
-tests\test_pg_live.py ........                                           [100%]
+tests\test_ac2_disclosure_gate.py ............                           [ 12%]
+tests\test_ac3_revocation_cascade.py ........                            [ 20%]
+tests\test_task_states.py ...........                                    [ 31%]
+tests\test_pg_live.py ........                                           [ 39%]
+tests\test_platform_conventions.py .....                                 [ 44%]
+tests\test_detection_unit.py ................                            [ 60%]
+tests\test_ac1_upload_gate.py .............                              [ 73%]
+tests\test_consent_registration.py ...................                   [ 92%]
+tests\test_ac4_audit_log.py ........                                     [100%]
 
 ============================== warnings summary ===============================
-tests/test_ac4_audit_log.py::test_audit_cannot_be_deleted_through_the_api
+tests/test_ac2_disclosure_gate.py::test_org_level_window_and_keywords_override_the_environment
   C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 100 passed, 1 warning in 58.86s =======================
+================== 100 passed, 1 warning in 70.51s (0:01:10) ==================

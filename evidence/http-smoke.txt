@@ -1,7 +1,7 @@
 # 真实 HTTP 冒烟（uvicorn 真实端口 + httpx，trust_env=False）
-base_url : http://127.0.0.1:52425
+base_url : http://127.0.0.1:55835
 database : postgresql+psycopg://postgres@127.0.0.1:5457/sai_consent
-visit_id : ff9bb116-9560-4441-a0dd-bf6aba7e7fd9
+visit_id : 540969d5-4cc9-4e19-b02d-0f7ee947ece3
 
 OK    GET /healthz  — 200 {"status":"ok","tables":9,"service":"sai-recording-consent"}
 OK    POST /statement-versions（管理员维护声明）  — 201 v1

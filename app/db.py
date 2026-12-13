@@ -85,9 +85,10 @@ def is_postgres(session: Session) -> bool:
 def for_update(session: Session):
     """``SELECT ... FOR UPDATE`` on PostgreSQL; SQLite ignores it (single writer).
 
-    Registration, revocation and task resolution all take this lock on the visit
-    row so two concurrent callers cannot both "see no active consent" and both
-    insert one.  The partial unique index is the second line of defence.
+    Registration, revocation and task resolution all take this lock on the visible
+    consent rows of a visit so two concurrent callers cannot both "see no active
+    consent" and both insert one.  The partial unique index is the second line of
+    defence.
     """
     return {"with_for_update": True} if is_postgres(session) else {}
 

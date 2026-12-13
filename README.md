@@ -34,8 +34,9 @@ python scripts/replay_check.py           # -> evidence/replay.txt（任意输入
 本单实测（PostgreSQL 16.9；真库先 `alembic upgrade head`，再跑同一套用例）：
 
 ```
-100 passed, 1 warning in 58.86s         # 含 8 个仅 PG 的用例（部分唯一索引 / JSONB / 迁移版本）
-alembic upgrade head -> 9 张表列集合与模型完全一致，downgrade base 无残留（17 项 OK）
+100 passed, 1 warning in 70.51s         # 含 8 个仅 PG 的用例（部分唯一索引 / JSONB / 迁移版本）
+alembic upgrade head -> 9 张表列集合与模型完全一致，downgrade base 无残留（18 项 OK，含
+                        consent_method CHECK 拒绝非法枚举值）
 uvicorn + httpx 全链路 15 个断言 ALL OK（跑在 PostgreSQL 16.9 上）
 replay_check -> 210 cases, 0 fail（独立 oracle 与生产函数逐例比对）
 ```
@@ -67,17 +68,19 @@ replay_check -> 210 cases, 0 fail（独立 oracle 与生产函数逐例比对）
 | GET | `/healthz` | 存活 + 表数量 | 无 |
 
 身份由网关注入：`X-Actor-Id`、`X-Org-Id`、`X-Site-Id`、`X-Roles`（逗号分隔）。
-所有查询按 `org_id` 过滤，跨组织访问一律 404。
+所有查询按 `org_id` 过滤，跨组织数据不可见：按 `visit_id` 读同意/撤回返回 404，上传按「无有效同意」
+返回 412（不泄露对方是否存在同意），列表/审计/队列按 `org_id` 过滤后为空。
 
 ## 规则实现
 
 1. **勾选是登记的组成部分**：`acknowledged=true` 缺失即 422 `CONSENT_ACK_REQUIRED`，不落行。
-2. **上传前强制校验**：`POST /recordings` 第一步查有效同意；没有（或已撤回）→ `412 CONSENT_REQUIRED`，
+2. **上传前强制校验**：`POST /recordings` 先做大小闸门（超过 `SAI_MAX_UPLOAD_BYTES` 直接 413，
+   不把对象存储当缓冲区），随后查有效同意；没有（或已撤回）→ `412 CONSENT_REQUIRED`，
    body 带 `consent_state=missing|revoked` 便于前端提示。412 发生在写存储、写录音行、写任务之前，
    因此「未登记的录音」在任何表里都不存在，而不是事后清理。
 3. **口头告知话术检测**：`consent_method=verbal_recorded` 时，用纯函数 `app/detection.py`
    扫描 `[0, 120)` 秒（左闭右开：从第 120 秒才开始的片段不算）。命中即 `minutes_ready` 并记录
-   `keyword_hits`（词、段序号、毫秒位置、原句）；未命中 → 任务 `consent_check_failed`、
+   `keyword_hits`（词、段序号、`at_ms`=段首毫秒+句中字符偏移的定位提示、原句）；未命中 → 任务 `consent_check_failed`、
    `failure_reason=DISCLOSURE_NOT_FOUND`，不生成纪要、不进复核队列。
    词表与窗口双通道可配置：环境变量 `SAI_DISCLOSURE_KEYWORDS` / `SAI_DISCLOSURE_WINDOW_SECONDS`
    是部署默认；`PUT /api/sai/consent-config` 写组织级覆盖（`source=org`）。
@@ -98,7 +101,7 @@ replay_check -> 210 cases, 0 fail（独立 oracle 与生产函数逐例比对）
 
 | 表 | 作用 | 关键约束 |
 | --- | --- | --- |
-| `sai_recording_consent` | 同意登记（含声明文本快照、对方职务、撤回信息） | 部分唯一索引 `uq_sai_consent_active_visit (org_id, visit_id) WHERE revoked_at IS NULL AND deleted_at IS NULL` |
+| `sai_recording_consent` | 同意登记（含声明文本快照、对方职务、撤回信息） | 部分唯一索引 `uq_sai_consent_active_visit (org_id, visit_id) WHERE revoked_at IS NULL AND deleted_at IS NULL`；`consent_method` 三值 CHECK `ck_sai_recording_consent_method` |
 | `sai_statement_version` | 同意声明版本，管理员维护 | `(org_id, version)` 唯一；`(org_id) WHERE is_active` 唯一（单活） |
 | `sai_recording` | 录音元数据（墓碑行保留） | `(org_id, idempotency_key)` 唯一 |
 | `sai_transcript` | 转写稿（段落 JSONB，撤回后清空） | — |

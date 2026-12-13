@@ -15,10 +15,10 @@
 
 | 命令 | 实测输出 | 退出码 |
 | --- | --- | --- |
-| `python -m pytest tests/test_ac1_upload_gate.py -q` | 13 passed（11.11s） | 0 |
-| `python -m pytest tests/test_ac2_disclosure_gate.py -q` | 12 passed（10.73s） | 0 |
-| `python -m pytest tests/test_ac3_revocation_cascade.py -q` | 8 passed（8.13s） | 0 |
-| `python -m pytest tests/test_ac4_audit_log.py -q` | 8 passed（6.52s） | 0 |
+| `python -m pytest tests/test_ac1_upload_gate.py -q` | 13 passed（14.64s） | 0 |
+| `python -m pytest tests/test_ac2_disclosure_gate.py -q` | 12 passed（12.07s） | 0 |
+| `python -m pytest tests/test_ac3_revocation_cascade.py -q` | 8 passed（9.07s） | 0 |
+| `python -m pytest tests/test_ac4_audit_log.py -q` | 8 passed（7.77s） | 0 |
 
 以上四条命令的完整原始输出（含环境与版本）见 `evidence/acceptance-runs.txt`。
 
@@ -49,7 +49,8 @@
 迁移与 HTTP 证据：
 
 - `evidence/pg-migration.txt`：9 张表列集合与模型一致、`uq_sai_consent_active_visit` 存在、
-  九表各写一行、第二条有效同意被库拒绝（IntegrityError）、`downgrade base` 无残留（17 项 OK）。
+  九表各写一行、第二条有效同意被库拒绝（IntegrityError）、非法 `consent_method` 被 CHECK 拒绝
+  （`ck_sai_recording_consent_method`）、`downgrade base` 无残留（18 项 OK）。
 - `evidence/http-smoke.txt`：uvicorn 真实端口 + httpx（`trust_env=False`）跑完整链路：
   声明发布 → 412 → 登记 → 挂起 → 补证 → 入队 → 撤回 → 存储清零 → 纪要作废 → 审计 → 再上传 412，
   15 个断言全部 OK。`DATABASE_URL` 指向 PG 时这条链路跑在 **PostgreSQL 16.9** 上（脚本先重置 schema、

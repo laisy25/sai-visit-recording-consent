@@ -21,6 +21,7 @@ DEFAULT_WINDOW_SECONDS = 120
 class DisclosureHit:
     keyword: str
     segment_index: int
+    # 段首毫秒 + 关键词在句中的字符偏移，只是定位原句的提示，不是精确发音时间
     at_ms: int
     text: str
 
