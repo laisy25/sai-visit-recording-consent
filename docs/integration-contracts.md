@@ -57,10 +57,10 @@
 
 契约：
 
-- `put(org_id, site_id, visit_id, key, kind, size_bytes, actor_id) -> object`
-- `delete(org_id, key) -> bool`（不存在返回 `false`，不抛异常）
-- `exists(org_id, key) -> bool`
-- `purge_visit(org_id, visit_id, kinds=("recording","transcript")) -> list[str]`（返回被删键）
+- `put(session, *, org_id, site_id, visit_id, key, kind, size_bytes, actor_id) -> object`
+- `delete(session, org_id, key) -> bool`（不存在返回 `false`，不抛异常）
+- `exists(session, org_id, key) -> bool`
+- `purge_visit(session, org_id, visit_id, kinds=("recording","transcript")) -> list[str]`（返回被删键；`session` 用于本单的元数据桩，生产实现保留该参数）
 
 对象键规范：`sai/{org_id}/{visit_id}/recording/{uuid}.m4a`、`.../transcript/{uuid}.json`。
 

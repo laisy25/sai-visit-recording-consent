@@ -88,12 +88,13 @@ replay_check -> 210 cases, 0 fail（独立 oracle 与生产函数逐例比对）
    清空 `sai_transcript.segments`，录音行转墓碑（`storage_key=NULL`、`purged_at`），任务转
    `consent_revoked`，纪要 `status=consent_revoked`、`review_status=removed` 并移出复核队列。
    重复撤回幂等：`already_revoked=true`，不写第二条审计、不再删一次对象。
-   撤回与复核并发时的定序：撤回在同一事务里把该拜访所有 `pending_review` 纪要置为
-   `consent_revoked` + `removed`，复核员拿到的旧页面提交会因 `review_status != queued` 被拒（409），
-   不存在「撤回后又回到队列」的路径；返回值里 `review_queue_size` 是该组织撤回后的队列长度，
-   验收复跑时以它和 `GET /minutes` 的 `review_status` 为准。
+   撤回与复核的边界：撤回在同一事务里把该拜访所有纪要置为 `consent_revoked` + `removed`，
+   队列读取（`GET /review-queue`）只返回 `queued`，因此撤回后自然为空。本切片**不提供复核提交接口**，
+   复核员的提交动作属于复核工单；该工单应以 `review_status == queued` 为准拒绝旧页面，本单不实现这个 409。
+   返回值里 `review_queue_size` 是该组织撤回后的队列长度，验收复跑时以它和 `GET /minutes` 的
+   `review_status` 为准。
 5. **挂起的两条出路**：登记 `written`/`message` 同意 → 任务恢复为 `minutes_ready`
-   （`resolution=supplementary_consent`，写 `sai.recording_task.resumed`）；
+   （`resolution=supplementary_consent`，`failure_reason` 清空，写 `sai.recording_task.resumed`）；
    或 `DELETE /recordings/{id}` → 任务转 `recording_deleted`，存储清零。
    纪要已生成后再删录音 → 409 `INVALID_STATE`（此时应走撤回）。
 
@@ -153,6 +154,7 @@ replay_check -> 210 cases, 0 fail（独立 oracle 与生产函数逐例比对）
 ## 已知边界（本单不含）
 
 - 不做前端页面/小程序组件（只提供接口与语义），不含真实 ASR 与音频转码。
+- 不提供复核提交接口（只提供队列读取与状态字段），复核动作与旧页面拦截归复核工单。
 - 不做 S2-IAM / S2-AUDIT / S2-FILE 的真实联调（均为签名一致的桩）。
 - 不做拜访表本身（CRM 拥有），不做录音加密与保留期策略（平台对象存储与合规策略负责）。
 - 不做生产部署、云资源与压测。

@@ -31,6 +31,7 @@ def test_written_supplement_resumes_the_suspended_task(client, session):
     task = client.get(f"/api/sai/recording-tasks/{body['task']['id']}").json()["task"]
     assert task["status"] == "minutes_ready"
     assert task["resolution"] == "supplementary_consent"
+    assert task["failure_reason"] is None
     assert task["resolved_at"] is not None
 
     minutes = client.get(f"/api/sai/visits/{visit_id}/minutes").json()["items"]

@@ -198,6 +198,8 @@ def _resume_suspended_tasks(session: Session, principal: Principal, visit_id: uu
             SaiMinutes.recording_id == task.recording_id,
             SaiMinutes.deleted_at.is_(None)).limit(1))
         task.status = TaskStatus.MINUTES_READY
+        # 任务已恢复为可出纪要：失败原因不能继续挂在一条成功任务上
+        task.failure_reason = None
         task.resolved_at = utcnow()
         task.resolution = "supplementary_consent"
         task.updated_at = utcnow()

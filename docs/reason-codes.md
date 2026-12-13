@@ -68,7 +68,7 @@
 
 | 值 | 含义 |
 | --- | --- |
-| `DISCLOSURE_NOT_FOUND` | 窗口内没有命中任何告知话术关键词（`keyword_hits=[]`） |
+| `DISCLOSURE_NOT_FOUND` | 窗口内没有命中任何告知话术关键词（`keyword_hits=[]`）；补证恢复为 `minutes_ready` 后清空 |
 
 ## 纪要状态（`sai_minutes`）
 
